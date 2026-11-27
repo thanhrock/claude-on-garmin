@@ -1,0 +1,4 @@
+project.manifest = manifest.xml
+
+# Relay client, storage and background service are shared with the widget in ../watch.
+base.sourcePath = source;../shared

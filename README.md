@@ -111,6 +111,29 @@ Bản beta 0.1.0 đã được tải lên với tên "Usage Meter (beta)" (trạ
 
 Để quay lại bản sideload có sẵn URL và token, chạy lại `.\setup.ps1` không kèm `-ForStore`.
 
+## 5. Mặt đồng hồ (Usage Meter Face)
+
+Thư mục `face/` là một app loại watch face, hiển thị giờ, ngày, pin, nhịp tim, số bước và phần trăm usage ngay trên mặt đồng hồ. Có bốn kiểu, chọn trong cài đặt (trên điện thoại hoặc trong menu cài đặt của mặt đồng hồ):
+
+| Kiểu | Mô tả |
+|---|---|
+| Paper | Nền kem, chữ có chân, thanh usage nằm ngang |
+| Orbit | Nền tối, usage là vòng cung quanh viền |
+| Terminal | Nền tối, chữ pixel, thanh usage chia 10 nấc |
+| Dial | Nền kem, kim analog, đồng hồ đo nửa vòng |
+
+![Bốn kiểu mặt đồng hồ](face/preview/faces.png)
+
+- **Thiết bị:** chỉ các mẫu có màn tròn 454 x 454 (Forerunner 965/970/570 47mm, Venu 3, Venu 4 45mm, epix Pro 51mm, fenix 8/9 47mm), vì phông và bố cục được dựng cho đúng độ phân giải đó.
+- **Số liệu:** dịch vụ nền gọi relay 5 phút một lần (mặt đồng hồ không tự gọi mạng được). Cài đặt `Usage window shown` chọn cửa sổ 5 giờ hay 7 ngày; `Source label` chọn nguồn, để trống thì hiện nguồn đang gần giới hạn nhất.
+- **Chế độ luôn bật (AMOLED):** chỉ vẽ giờ và phần trăm bằng nét mờ trên nền đen, vị trí dịch nhẹ mỗi phút; kiểu Dial chỉ vẽ hai kim mảnh.
+- **Phông:** Newsreader và Silkscreen (giấy phép SIL OFL, file gốc và giấy phép ở `face/fonts-src/`), chuyển thành phông bitmap bằng `face/tools/make-fonts.ps1`.
+- **Xem trước trên PC:** `face/tools/preview.ps1` vẽ lại bốn kiểu bằng đúng phông và tọa độ của mã đồng hồ, ghi ra `face/preview/`. Đây là bản mô phỏng; nét vẽ thật trên đồng hồ có thể khác đôi chút. Khi sửa `face/source/FaceDraw.mc` phải sửa cả phần tương ứng trong script này.
+
+Hình sao trang trí là hình vẽ bằng mã, không phải logo của Claude.
+
+Mã dùng chung giữa widget và mặt đồng hồ (gọi relay, lưu trữ, dịch vụ nền) nằm ở `shared/`.
+
 ## Giấy phép
 
 Mã nguồn phát hành theo giấy phép MIT, xem [LICENSE](LICENSE). Giấy phép này không cấp quyền gì đối với các nhãn hiệu "Claude" và "Garmin".

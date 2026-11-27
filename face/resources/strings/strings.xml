@@ -1,0 +1,14 @@
+<strings>
+    <string id="AppName">Usage Meter Face</string>
+    <string id="StyleTitle">Style</string>
+    <string id="StylePaper">Paper</string>
+    <string id="StyleOrbit">Orbit</string>
+    <string id="StyleTerminal">Terminal</string>
+    <string id="StyleDial">Dial</string>
+    <string id="MetricTitle">Usage window shown</string>
+    <string id="MetricFiveHour">5-hour session</string>
+    <string id="MetricSevenDay">7-day week</string>
+    <string id="SourceTitle">Source label (empty = closest to its limit)</string>
+    <string id="RelayUrlTitle">Relay URL (https)</string>
+    <string id="ReadTokenTitle">Read token</string>
+</strings>

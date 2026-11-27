@@ -1,1 +1,4 @@
 project.manifest = manifest.xml
+
+# Code shared with the watch face (relay client, storage, background service).
+base.sourcePath = source;../shared

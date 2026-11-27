@@ -1,0 +1,36 @@
+<resources>
+    <!-- The relay URL and read token are empty on purpose: enter them in Garmin Connect / Connect IQ. -->
+    <properties>
+        <property id="Style" type="number">0</property>
+        <property id="Metric" type="number">0</property>
+        <property id="Source" type="string"></property>
+        <property id="RelayUrl" type="string"></property>
+        <property id="ReadToken" type="string"></property>
+    </properties>
+
+    <settings>
+        <setting propertyKey="@Properties.Style" title="@Strings.StyleTitle">
+            <settingConfig type="list">
+                <listEntry value="0">@Strings.StylePaper</listEntry>
+                <listEntry value="1">@Strings.StyleOrbit</listEntry>
+                <listEntry value="2">@Strings.StyleTerminal</listEntry>
+                <listEntry value="3">@Strings.StyleDial</listEntry>
+            </settingConfig>
+        </setting>
+        <setting propertyKey="@Properties.Metric" title="@Strings.MetricTitle">
+            <settingConfig type="list">
+                <listEntry value="0">@Strings.MetricFiveHour</listEntry>
+                <listEntry value="1">@Strings.MetricSevenDay</listEntry>
+            </settingConfig>
+        </setting>
+        <setting propertyKey="@Properties.Source" title="@Strings.SourceTitle">
+            <settingConfig type="alphaNumeric"/>
+        </setting>
+        <setting propertyKey="@Properties.RelayUrl" title="@Strings.RelayUrlTitle">
+            <settingConfig type="alphaNumeric"/>
+        </setting>
+        <setting propertyKey="@Properties.ReadToken" title="@Strings.ReadTokenTitle">
+            <settingConfig type="alphaNumeric"/>
+        </setting>
+    </settings>
+</resources>
