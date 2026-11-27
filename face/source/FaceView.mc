@@ -55,21 +55,63 @@ class FaceView extends WatchUi.WatchFace {
         _style = style;
     }
 
-    // The snapshot to show: the source named in the "Source" setting, or else the one
-    // closest to a limit.
-    function pickSnapshot() {
-        var usage = UsageStore.load();
+    // The sources to choose from: the one named in the "Source" setting, or all of them.
+    function candidates() {
+        var sources = UsageStore.sources(UsageStore.load());
         var wanted = setting("Source", "");
         if (wanted instanceof Lang.String && wanted.length() > 0) {
             wanted = wanted.toUpper();
-            var sources = UsageStore.sources(usage);
             for (var i = 0; i < sources.size(); i++) {
                 if (UsageStore.sourceLabel(sources[i]).toUpper().equals(wanted)) {
-                    return sources[i];
+                    return [sources[i]];
                 }
             }
         }
-        return UsageStore.busiest(usage);
+        return sources;
+    }
+
+    // Highest percentage of one window ("five_hour" / "seven_day") across sources, or null.
+    function highest(sources, key) {
+        var best = null;
+        for (var i = 0; i < sources.size(); i++) {
+            var window = UsageStore.window(sources[i], key);
+            if (window != null && (best == null || window[0] > best)) {
+                best = window[0];
+            }
+        }
+        return best;
+    }
+
+    // Fills in the usage number and its caption. Without a number, the caption says why.
+    function fillUsage(d) {
+        var sevenDay = (setting("Metric", 0) == 1);
+        var sources = candidates();
+        var percent = highest(sources, sevenDay ? "seven_day" : "five_hour");
+        if (percent == null) {
+            // Claude Code does not always report both windows: fall back to the other one
+            // and name it in the caption.
+            percent = highest(sources, sevenDay ? "five_hour" : "seven_day");
+            if (percent != null) {
+                d.label = sevenDay ? "5H USED" : "7D USED";
+            }
+        }
+        if (percent != null) {
+            d.percent = percent;
+            d.percentText = percent.format("%d") + "%";
+            return;
+        }
+
+        d.percentText = "--%";
+        var url = setting("RelayUrl", "");
+        var token = setting("ReadToken", "");
+        var error = UsageStore.lastError();
+        if (!(url instanceof Lang.String) || url.length() == 0 || !(token instanceof Lang.String) || token.length() == 0) {
+            d.label = "NO RELAY SET";
+        } else if (error != null) {
+            d.label = "ERR " + error;
+        } else {
+            d.label = "WAITING";
+        }
     }
 
     function grouped(value) {
@@ -109,14 +151,7 @@ class FaceView extends WatchUi.WatchFace {
         var steps = ActivityMonitor.getInfo().steps;
         d.stepsText = (steps != null) ? grouped(steps) : "--";
 
-        var key = (setting("Metric", 0) == 1) ? "seven_day" : "five_hour";
-        var window = UsageStore.window(pickSnapshot(), key);
-        if (window != null) {
-            d.percent = window[0];
-            d.percentText = window[0].format("%d") + "%";
-        } else {
-            d.percentText = "--%";
-        }
+        fillUsage(d);
         return d;
     }
 
@@ -131,6 +166,8 @@ class FaceView extends WatchUi.WatchFace {
         if (dc has :setAntiAlias) {
             dc.setAntiAlias(true);
         }
+        // A one-off "fetch now" event is used up once it has run; make sure polling goes on.
+        FaceSchedule.ensure();
 
         var d = collect();
         var settings = System.getDeviceSettings();

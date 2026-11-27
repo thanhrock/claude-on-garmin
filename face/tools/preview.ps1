@@ -11,6 +11,8 @@
 param(
     [int]$Percent = 64,
     [string]$Time = '09:41',
+    # Caption override, to preview the status texts ("NO RELAY SET", "ERR 401", "WAITING").
+    [string]$Label,
     [switch]$Sleep
 )
 
@@ -52,7 +54,7 @@ public class Fonts { public BmFont time, pct, num, text, small; public int textM
 public class Data
 {
     public int hour, minute, battery; public int? percent;
-    public string time, date, batteryText, heartText, stepsText, percentText;
+    public string time, date, batteryText, heartText, stepsText, percentText, label = "CLAUDE USED";
 }
 
 // Stand-in for Toybox.Graphics.Dc with the calls FaceDraw uses.
@@ -111,7 +113,6 @@ public static class FaceDraw
     const int ORANGE = 0xD97757, INK = 0x141413, IVORY = 0xFAF9F5, PAPER = 0xF0EEE6;
     const int RULE_ON_DARK = 0x4A4A46, RULE_ON_LIGHT = 0xC4C0B4, TRACK_ON_DARK = 0x3A3A37, TRACK_ON_LIGHT = 0xD6D2C6;
     const int SLEEP_GRAY = 0x8C8C86, SLEEP_ORANGE = 0x9A5540;
-    const string LABEL = "CLAUDE USED";
 
     static void starburst(Dc dc, int cx, int cy, int radius, int color)
     {
@@ -188,7 +189,7 @@ public static class FaceDraw
         dc.drawText(cx, 142, f.time, d.time, Dc.CENTER);
         statsRow(dc, cx, 268, f, d, INK, INK, ORANGE, RULE_ON_LIGHT);
         dc.setColor(RULE_ON_LIGHT); dc.setPenWidth(1); dc.drawLine(66, 300, 388, 300);
-        dc.setColor(INK); spaced(dc, 58, 334, f.text, LABEL, 2, false);
+        dc.setColor(INK); spaced(dc, 58, 334, f.text, d.label, 2, false);
         dc.setColor(ORANGE); dc.drawText(404, 316, f.pct, d.percentText, Dc.RIGHT);
         dc.setColor(TRACK_ON_LIGHT); dc.fillRoundedRectangle(112, 384, 230, 12, 6);
         int fill = 230 * usagePercent(d) / 100;
@@ -208,7 +209,7 @@ public static class FaceDraw
         spaced(dc, cx, 128, f.text, d.date, 5, true);
         dc.drawText(cx, 160, f.time, d.time, Dc.CENTER);
         statsRow(dc, cx, 282, f, d, IVORY, IVORY, ORANGE, RULE_ON_DARK);
-        dc.setColor(IVORY); spaced(dc, cx, 314, f.text, LABEL, 3, true);
+        dc.setColor(IVORY); spaced(dc, cx, 314, f.text, d.label, 3, true);
         dc.setColor(ORANGE); dc.drawText(cx, 346, f.pct, d.percentText, Dc.CENTER);
     }
 
@@ -228,7 +229,7 @@ public static class FaceDraw
         dc.setColor(ORANGE); heart(dc, 258, 226);
         dc.setColor(RULE_ON_DARK); dc.setPenWidth(1);
         dc.drawLine(240, 222, 240, 286); dc.drawLine(66, 304, 388, 304);
-        dc.setColor(IVORY); dc.drawText(58, 330, f.text, LABEL, Dc.LEFT);
+        dc.setColor(IVORY); dc.drawText(58, 330, f.text, d.label, Dc.LEFT);
         dc.setColor(ORANGE); dc.drawText(398, 320, f.pct, d.percentText, Dc.RIGHT);
         int lit = (usagePercent(d) + 5) / 10;
         for (int i = 0; i < 10; i++) { dc.setColor(i < lit ? ORANGE : RULE_ON_DARK); dc.fillRectangle(99 + i * 26, 376, 22, 12); }
@@ -254,7 +255,7 @@ public static class FaceDraw
         dc.setPenWidth(10); dc.setColor(TRACK_ON_LIGHT); dc.drawArcClockwise(cx, 404, 84, 180, 0);
         int sweep = 180 * usagePercent(d) / 100;
         if (sweep > 0) { dc.setColor(ORANGE); dc.drawArcClockwise(cx, 404, 84, 180, 180 - sweep); }
-        dc.setColor(INK); dc.drawText(cx, 364, f.small, LABEL, Dc.CENTER);
+        dc.setColor(INK); dc.drawText(cx, 364, f.small, d.label, Dc.CENTER);
         dc.setColor(ORANGE); dc.drawText(cx, 382, f.num, d.percentText, Dc.CENTER);
         hands(dc, cx, cy, d, INK, ORANGE, 9, 5);
         dc.setColor(ORANGE); dc.fillCircle(cx, cy, 9);
@@ -302,6 +303,7 @@ $d = New-Object Data
 $d.time = $Time; $d.hour = [int]$Time.Substring(0, 2); $d.minute = [int]$Time.Substring(3, 2)
 $d.date = 'SAT 28'; $d.battery = 82; $d.batteryText = '82%'; $d.heartText = '72 bpm'; $d.stepsText = '6,248'
 $d.percent = $Percent; $d.percentText = "$Percent%"
+if ($Label) { $d.label = $Label; $d.percent = $null; $d.percentText = '--%' }
 
 $styles = @(
     @{ name = 'paper';    title = '01  PAPER';    fonts = $serif;     index = 0 },

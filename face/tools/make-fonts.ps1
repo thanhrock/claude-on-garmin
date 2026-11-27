@@ -182,7 +182,7 @@ $fonts = @(
     @{ id = 'SerifPct';   family = 'Newsreader SemiBold'; px = 66;  chars = "$digits%:-";           aa = $true;  spacing = 0 },
     @{ id = 'SerifNum';   family = 'Newsreader Medium';   px = 38;  chars = "$digits%-";            aa = $true;  spacing = 0 },
     @{ id = 'SerifText';  family = 'Newsreader';          px = 27;  chars = "$caps$digits %,:-bpm"; aa = $true;  spacing = 0 },
-    @{ id = 'SerifSmall'; family = 'Newsreader Medium';   px = 17;  chars = 'ACDELSU ';             aa = $true;  spacing = 0 },
+    @{ id = 'SerifSmall'; family = 'Newsreader Medium';   px = 17;  chars = "$caps$digits -";        aa = $true;  spacing = 0 },
     @{ id = 'PixelTime';  family = 'Silkscreen';          px = 96;  chars = "$digits`:";            aa = $false; spacing = 0 },
     @{ id = 'PixelPct';   family = 'Silkscreen';          px = 56;  chars = "$digits%:-";           aa = $false; spacing = 0 },
     @{ id = 'PixelText';  family = 'Silkscreen';          px = 24;  chars = "$caps$digits %,:-";    aa = $false; spacing = 0 }

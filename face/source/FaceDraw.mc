@@ -14,6 +14,7 @@ class FaceData {
     var stepsText = "";      // "6,248"
     var percent = null;      // usage 0-100, or null when unknown
     var percentText = "";    // "64%"
+    var label = "CLAUDE USED"; // caption of the usage number; a short status when there is none
 }
 
 // The bitmap fonts of the current style (see resources/fonts and tools/make-fonts.ps1).
@@ -44,7 +45,6 @@ module FaceDraw {
     const TRACK_ON_LIGHT = 0xD6D2C6;
     const SLEEP_GRAY = 0x8C8C86;
     const SLEEP_ORANGE = 0x9A5540;
-    const LABEL = "CLAUDE USED";
 
     // ---- shared pieces -------------------------------------------------------------
 
@@ -178,7 +178,7 @@ module FaceDraw {
         dc.drawLine(66, 300, 388, 300);
 
         dc.setColor(INK, Graphics.COLOR_TRANSPARENT);
-        spaced(dc, 58, 334, f.text, LABEL, 2, false);
+        spaced(dc, 58, 334, f.text, d.label, 2, false);
         dc.setColor(ORANGE, Graphics.COLOR_TRANSPARENT);
         dc.drawText(404, 316, f.pct, d.percentText, Graphics.TEXT_JUSTIFY_RIGHT);
 
@@ -220,7 +220,7 @@ module FaceDraw {
         dc.drawText(cx, 160, f.time, d.time, Graphics.TEXT_JUSTIFY_CENTER);
         statsRow(dc, cx, 282, f, d, IVORY, IVORY, ORANGE, RULE_ON_DARK);
         dc.setColor(IVORY, Graphics.COLOR_TRANSPARENT);
-        spaced(dc, cx, 314, f.text, LABEL, 3, true);
+        spaced(dc, cx, 314, f.text, d.label, 3, true);
         dc.setColor(ORANGE, Graphics.COLOR_TRANSPARENT);
         dc.drawText(cx, 346, f.pct, d.percentText, Graphics.TEXT_JUSTIFY_CENTER);
     }
@@ -251,7 +251,7 @@ module FaceDraw {
         dc.drawLine(66, 304, 388, 304);
 
         dc.setColor(IVORY, Graphics.COLOR_TRANSPARENT);
-        dc.drawText(58, 330, f.text, LABEL, Graphics.TEXT_JUSTIFY_LEFT);
+        dc.drawText(58, 330, f.text, d.label, Graphics.TEXT_JUSTIFY_LEFT);
         dc.setColor(ORANGE, Graphics.COLOR_TRANSPARENT);
         dc.drawText(398, 320, f.pct, d.percentText, Graphics.TEXT_JUSTIFY_RIGHT);
 
@@ -297,7 +297,7 @@ module FaceDraw {
             dc.drawArc(cx, 404, 84, Graphics.ARC_CLOCKWISE, 180, 180 - sweep);
         }
         dc.setColor(INK, Graphics.COLOR_TRANSPARENT);
-        dc.drawText(cx, 364, f.small, LABEL, Graphics.TEXT_JUSTIFY_CENTER);
+        dc.drawText(cx, 364, f.small, d.label, Graphics.TEXT_JUSTIFY_CENTER);
         dc.setColor(ORANGE, Graphics.COLOR_TRANSPARENT);
         dc.drawText(cx, 382, f.num, d.percentText, Graphics.TEXT_JUSTIFY_CENTER);
 
