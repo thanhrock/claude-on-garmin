@@ -44,13 +44,6 @@ try {
     $fiveHour = $null
     $sevenDay = $null
     if ($null -ne $session -and $null -ne $session.rate_limits) {
-        # Keep the rate_limits object exactly as Claude Code sent it (local file only, never
-        # pushed), so new windows such as a per-model weekly limit can be spotted.
-        $rawDir = Join-Path $env:LOCALAPPDATA 'ClaudeOnGarmin'
-        if (-not (Test-Path $rawDir)) { New-Item -ItemType Directory -Force -Path $rawDir | Out-Null }
-        [System.IO.File]::WriteAllText((Join-Path $rawDir 'rate-limits-raw.json'),
-            ($session.rate_limits | ConvertTo-Json -Compress -Depth 8), (New-Object System.Text.UTF8Encoding($false)))
-
         $fiveHour = Get-UsageWindow $session.rate_limits.five_hour
         $sevenDay = Get-UsageWindow $session.rate_limits.seven_day
     }
@@ -103,6 +96,18 @@ try {
                 '-NoProfile', '-ExecutionPolicy', 'Bypass', '-File', ('"{0}"' -f $pushScript)
             ) | Out-Null
         }
+    }
+
+    # Diagnostics, written last so they can never delay the snapshot above. Local files only,
+    # never pushed: rate_limits exactly as Claude Code sent it (to spot new windows such as a
+    # per-model weekly limit), and the time this script last ran to the end.
+    if ($null -ne $session -and $null -ne $session.rate_limits) {
+        $diagDir = Join-Path $env:LOCALAPPDATA 'ClaudeOnGarmin'
+        if (-not (Test-Path $diagDir)) { New-Item -ItemType Directory -Force -Path $diagDir | Out-Null }
+        $diagEncoding = New-Object System.Text.UTF8Encoding($false)
+        [System.IO.File]::WriteAllText((Join-Path $diagDir 'rate-limits-raw.json'),
+            ($session.rate_limits | ConvertTo-Json -Compress -Depth 8), $diagEncoding)
+        [System.IO.File]::WriteAllText((Join-Path $diagDir 'last-complete-run.txt'), (Get-Date -Format s), $diagEncoding)
     }
 } catch {
     $line = 'usage: error'
