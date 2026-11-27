@@ -14,9 +14,10 @@ class UsageGlanceView extends WatchUi.GlanceView {
     function onUpdate(dc) {
         var w = dc.getWidth();
         var h = dc.getHeight();
-        var usage = UsageStore.load();
-        var fiveHour = UsageStore.window(usage, "five_hour");
-        var sevenDay = UsageStore.window(usage, "seven_day");
+        // With several sources, the glance shows the one that is closest to a limit.
+        var snapshot = UsageStore.busiest(UsageStore.load());
+        var fiveHour = UsageStore.window(snapshot, "five_hour");
+        var sevenDay = UsageStore.window(snapshot, "seven_day");
 
         var font = Graphics.FONT_GLANCE;
         var fontHeight = dc.getFontHeight(font);
@@ -33,6 +34,10 @@ class UsageGlanceView extends WatchUi.GlanceView {
         var text = "No data yet";
         if (fiveHour != null || sevenDay != null) {
             text = "5h " + UsageUi.percentText(fiveHour) + "   7d " + UsageUi.percentText(sevenDay);
+            var label = UsageStore.sourceLabel(snapshot);
+            if (label.length() > 0) {
+                text = label + "  " + text;
+            }
         }
         dc.setColor(UsageUi.TEXT, Graphics.COLOR_TRANSPARENT);
         dc.drawText(0, top, font, text, Graphics.TEXT_JUSTIFY_LEFT);

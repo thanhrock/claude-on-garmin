@@ -42,6 +42,74 @@ module UsageStore {
         }
     }
 
+    // The per-source snapshots in a relay response, one per computer / Claude account.
+    // A relay from before multiple sources returns a single snapshot at the top level,
+    // which is treated as one unnamed source.
+    function sources(usage) {
+        if (!(usage instanceof Lang.Dictionary)) {
+            return [];
+        }
+        var list = usage["sources"];
+        if (list instanceof Lang.Array && list.size() > 0) {
+            return list;
+        }
+        if (usage["five_hour"] != null || usage["seven_day"] != null) {
+            return [usage];
+        }
+        return [];
+    }
+
+    // The label a snapshot was pushed with ("PC", "MAC"), or "" for an unnamed source.
+    function sourceLabel(snapshot) {
+        if (!(snapshot instanceof Lang.Dictionary)) {
+            return "";
+        }
+        var label = snapshot["source"];
+        if (label instanceof Lang.String) {
+            return label;
+        }
+        return "";
+    }
+
+    // The source whose fullest window is highest: the one worth showing in the glance.
+    function busiest(usage) {
+        var list = sources(usage);
+        var best = null;
+        var bestPeak = -1;
+        for (var i = 0; i < list.size(); i++) {
+            var peak = 0;
+            var fiveHour = window(list[i], "five_hour");
+            var sevenDay = window(list[i], "seven_day");
+            if (fiveHour != null && fiveHour[0] > peak) {
+                peak = fiveHour[0];
+            }
+            if (sevenDay != null && sevenDay[0] > peak) {
+                peak = sevenDay[0];
+            }
+            if (peak > bestPeak) {
+                bestPeak = peak;
+                best = list[i];
+            }
+        }
+        return best;
+    }
+
+    // Which source the full view was last showing.
+    function page() {
+        var value = Application.Storage.getValue("page");
+        if (value instanceof Lang.Number) {
+            return value;
+        }
+        return 0;
+    }
+
+    function setPage(value) {
+        try {
+            Application.Storage.setValue("page", value);
+        } catch (e) {
+        }
+    }
+
     // Returns [percent, secondsUntilReset or null], or null when the window is unknown.
     // Once resets_at has passed the window has rolled over, so usage is 0 until new data arrives.
     function window(usage, key) {

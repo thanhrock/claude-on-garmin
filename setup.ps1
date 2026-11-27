@@ -9,6 +9,10 @@
 
 param(
     [string]$RelayUrl,
+    # Short label for this computer / Claude account, shown on the watch (letters, digits,
+    # "-" or "_", at most 12 characters). Use a different one on each computer.
+    [ValidatePattern('^[A-Za-z0-9_-]{1,12}$')]
+    [string]$Source,
     # Leave the relay URL and read token out of the watch app, for builds uploaded to the
     # Connect IQ Store. They are then entered in the app's settings in Garmin Connect.
     [switch]$ForStore
@@ -37,6 +41,11 @@ if (Test-Path $configFile) {
     Write-Host 'Created pc\config.json with new random tokens.'
 }
 if ($RelayUrl) { $config.relayUrl = $RelayUrl.TrimEnd('/') }
+if ($Source) {
+    $config | Add-Member -NotePropertyName source -NotePropertyValue $Source.ToUpper() -Force
+} elseif (-not $config.source) {
+    $config | Add-Member -NotePropertyName source -NotePropertyValue 'PC' -Force
+}
 [System.IO.File]::WriteAllText($configFile, ($config | ConvertTo-Json), $utf8)
 
 if ($ForStore) {

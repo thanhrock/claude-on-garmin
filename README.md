@@ -53,7 +53,13 @@ Script cài vào `~/.claude/usage-meter/` và trỏ `statusLine` trong `~/.claud
 
 Script được gọi qua `/bin/bash` vì macOS gắn cờ cách ly lên file giải nén từ zip tải về và không cho chạy trực tiếp. Bản Mac chưa được chạy thử trọn vẹn (máy phát triển là Windows, không có bash hay jq).
 
-Nhiều máy có thể đẩy lên cùng một relay bằng cùng token ghi. Máy nào đẩy sau thì ghi đè, kể cả khi số liệu của nó cũ hơn.
+### Nhiều máy, nhiều tài khoản
+
+Mỗi máy đẩy số liệu kèm một nhãn nguồn, đặt bằng trường `source` trong `config.json` (chữ, số, `-` hoặc `_`, tối đa 12 ký tự; mặc định `PC` trên Windows và `MAC` trên macOS). Trên Windows có thể đặt bằng `.\setup.ps1 -Source TEN`.
+
+Relay giữ riêng bản số liệu của từng nguồn và trả về tất cả trong mảng `sources`. Trên đồng hồ mỗi nguồn là một trang (nút Up/Down hoặc vuốt để chuyển), nhãn hiện ở dòng đầu; glance hiện nguồn đang gần giới hạn nhất. Hai máy dùng chung một tài khoản nên đặt cùng nhãn; máy đẩy sau sẽ ghi đè trong nhãn đó.
+
+Một nguồn ngừng đẩy sẽ tự biến mất sau 8 ngày. Nguồn mới xuất hiện trong phản hồi của relay sau tối đa khoảng một phút, do độ trễ đồng bộ của Cloudflare KV. `relay/local-relay.ps1` chưa hỗ trợ nhiều nguồn.
 
 ## 2. Relay
 

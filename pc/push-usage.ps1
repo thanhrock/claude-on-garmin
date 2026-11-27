@@ -7,7 +7,12 @@ $logFile = Join-Path $stateDir 'push.log'
 
 try {
     $config = Get-Content (Join-Path $PSScriptRoot 'config.json') -Raw | ConvertFrom-Json
-    $body = Get-Content (Join-Path $stateDir 'usage.json') -Raw
+    # The source label tells the relay (and the watch) which computer / Claude account this is.
+    $source = 'PC'
+    if ($config.source) { $source = [string]$config.source }
+    $snapshot = Get-Content (Join-Path $stateDir 'usage.json') -Raw | ConvertFrom-Json
+    $snapshot | Add-Member -NotePropertyName source -NotePropertyValue $source -Force
+    $body = $snapshot | ConvertTo-Json -Compress -Depth 4
     $sig = ''
     $sigFile = Join-Path $stateDir 'current.sig'
     if (Test-Path $sigFile) { $sig = (Get-Content $sigFile -Raw).Trim() }

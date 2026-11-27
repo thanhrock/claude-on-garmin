@@ -4,15 +4,18 @@ import Toybox.Timer;
 import Toybox.WatchUi;
 
 // Full view: outer ring = 5-hour window, inner ring = 7-day window.
+// One page per source (computer / Claude account); Up/Down or a swipe changes page.
 // Fetches on open; press Select/Start to fetch again.
 class UsageView extends WatchUi.View {
 
     private var _timer as Timer.Timer;
     private var _loading as Lang.Boolean = false;
+    private var _page as Lang.Number = 0;
 
     function initialize() {
         View.initialize();
         _timer = new Timer.Timer();
+        _page = UsageStore.page();
     }
 
     function onShow() {
@@ -48,6 +51,17 @@ class UsageView extends WatchUi.View {
         WatchUi.requestUpdate();
     }
 
+    // Moves to the next (step 1) or previous (step -1) source, wrapping around.
+    function changePage(step) {
+        var count = UsageStore.sources(UsageStore.load()).size();
+        if (count < 2) {
+            return;
+        }
+        _page = (_page + step + count) % count;
+        UsageStore.setPage(_page);
+        WatchUi.requestUpdate();
+    }
+
     function onUpdate(dc) {
         var w = dc.getWidth();
         var h = dc.getHeight();
@@ -57,9 +71,17 @@ class UsageView extends WatchUi.View {
         dc.setColor(UsageUi.TEXT, UsageUi.BACKGROUND);
         dc.clear();
 
-        var usage = UsageStore.load();
-        var fiveHour = UsageStore.window(usage, "five_hour");
-        var sevenDay = UsageStore.window(usage, "seven_day");
+        var sources = UsageStore.sources(UsageStore.load());
+        var count = sources.size();
+        var snapshot = null;
+        if (count > 0) {
+            if (_page >= count || _page < 0) {
+                _page = 0;
+            }
+            snapshot = sources[_page];
+        }
+        var fiveHour = UsageStore.window(snapshot, "five_hour");
+        var sevenDay = UsageStore.window(snapshot, "seven_day");
 
         var size = (w < h) ? w : h;
         var pen = size / 26;
@@ -79,18 +101,31 @@ class UsageView extends WatchUi.View {
         var largeHeight = dc.getFontHeight(large);
         var center = Graphics.TEXT_JUSTIFY_CENTER;
 
-        if (fiveHour == null && sevenDay == null) {
+        if (fiveHour == null && sevenDay == null && count < 2) {
             dc.setColor(UsageUi.TEXT, Graphics.COLOR_TRANSPARENT);
             dc.drawText(cx, cy - mediumHeight, medium, _loading ? "Loading..." : "No data", center);
             dc.setColor(UsageUi.MUTED, Graphics.COLOR_TRANSPARENT);
-            dc.drawText(cx, cy + 2, small, statusText(usage), center);
+            dc.drawText(cx, cy + 2, small, statusText(snapshot), center);
             return;
+        }
+
+        // A named source shows its label (and page position) in the header, and the
+        // "5H" tag moves down to the reset line.
+        var label = UsageStore.sourceLabel(snapshot);
+        var header = "5H SESSION";
+        var fiveHourDetail = resetText(fiveHour);
+        if (label.length() > 0) {
+            header = label;
+            if (count > 1) {
+                header = label + "  " + (_page + 1).format("%d") + "/" + count.format("%d");
+            }
+            fiveHourDetail = (fiveHourDetail.length() > 0) ? "5H " + fiveHourDetail : "5H";
         }
 
         var y = cy - (smallHeight * 3 + largeHeight + mediumHeight) / 2;
 
-        dc.setColor(UsageUi.MUTED, Graphics.COLOR_TRANSPARENT);
-        dc.drawText(cx, y, small, "5H SESSION", center);
+        dc.setColor(label.length() > 0 ? UsageUi.TEXT : UsageUi.MUTED, Graphics.COLOR_TRANSPARENT);
+        dc.drawText(cx, y, small, header, center);
         y += smallHeight;
 
         dc.setColor(fiveHour == null ? UsageUi.MUTED : UsageUi.windowColor(UsageUi.FIVE_HOUR, fiveHour[0]), Graphics.COLOR_TRANSPARENT);
@@ -98,7 +133,7 @@ class UsageView extends WatchUi.View {
         y += largeHeight;
 
         dc.setColor(UsageUi.MUTED, Graphics.COLOR_TRANSPARENT);
-        dc.drawText(cx, y, small, resetText(fiveHour), center);
+        dc.drawText(cx, y, small, fiveHourDetail, center);
         y += smallHeight;
 
         dc.setColor(sevenDay == null ? UsageUi.MUTED : UsageUi.windowColor(UsageUi.SEVEN_DAY, sevenDay[0]), Graphics.COLOR_TRANSPARENT);
@@ -106,7 +141,7 @@ class UsageView extends WatchUi.View {
         y += mediumHeight;
 
         dc.setColor(UsageUi.MUTED, Graphics.COLOR_TRANSPARENT);
-        dc.drawText(cx, y, small, statusText(usage), center);
+        dc.drawText(cx, y, small, statusText(snapshot), center);
     }
 
     function resetText(win) {
@@ -116,8 +151,8 @@ class UsageView extends WatchUi.View {
         return "reset " + UsageStore.formatDuration(win[1]);
     }
 
-    // Bottom line: how old the data is, or why there is none.
-    function statusText(usage) {
+    // Bottom line: how old this source's data is, or why there is none.
+    function statusText(snapshot) {
         if (_loading) {
             return "updating...";
         }
@@ -128,7 +163,7 @@ class UsageView extends WatchUi.View {
             }
             return "error " + err;
         }
-        var age = UsageStore.age(usage);
+        var age = UsageStore.age(snapshot);
         if (age == null) {
             return "open Claude Code";
         }

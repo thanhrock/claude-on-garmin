@@ -1,5 +1,6 @@
 {
   "relayUrl": "http://localhost:8787",
   "writeToken": "REPLACE_WITH_RANDOM_WRITE_TOKEN",
-  "readToken": "REPLACE_WITH_RANDOM_READ_TOKEN"
+  "readToken": "REPLACE_WITH_RANDOM_READ_TOKEN",
+  "source": "PC"
 }
