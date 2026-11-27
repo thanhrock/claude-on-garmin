@@ -105,6 +105,10 @@ Bản beta 0.1.0 đã được tải lên với tên "Usage Meter (beta)" (trạ
 
 Để quay lại bản sideload có sẵn URL và token, chạy lại `.\setup.ps1` không kèm `-ForStore`.
 
+## Giấy phép
+
+Mã nguồn phát hành theo giấy phép MIT, xem [LICENSE](LICENSE). Giấy phép này không cấp quyền gì đối với các nhãn hiệu "Claude" và "Garmin".
+
 ## Giới hạn đã biết
 
 - Số liệu chỉ mới khi Claude Code CLI đang được dùng; dòng cuối màn hình cho biết số liệu cũ bao lâu.
