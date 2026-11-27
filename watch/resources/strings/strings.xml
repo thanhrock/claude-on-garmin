@@ -1,0 +1,6 @@
+<strings>
+    <!-- Neutral name for the Connect IQ Store: "Claude" and "Garmin" are trademarks. -->
+    <string id="AppName">Usage Meter</string>
+    <string id="RelayUrlTitle">Relay URL (https)</string>
+    <string id="ReadTokenTitle">Read token</string>
+</strings>

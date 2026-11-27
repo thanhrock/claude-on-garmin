@@ -1,0 +1,13 @@
+name = "claude-usage-relay"
+main = "worker.js"
+compatibility_date = "2026-01-01"
+
+# Create the namespace with:  wrangler kv namespace create USAGE
+# then paste the id it prints below.
+[[kv_namespaces]]
+binding = "USAGE"
+id = "REPLACE_WITH_KV_NAMESPACE_ID"
+
+# Secrets (never put them in this file):
+#   wrangler secret put WRITE_TOKEN
+#   wrangler secret put READ_TOKEN

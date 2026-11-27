@@ -1,0 +1,13 @@
+# Secrets and local state
+pc/config.json
+watch/resources/settings/properties.xml
+relay/local-relay-data.json
+
+# Connect IQ build output and signing key
+watch/bin/
+*.prg
+*.iq
+developer_key*
+
+# Mac bundle (contains config.json with tokens)
+usage-meter-mac.zip

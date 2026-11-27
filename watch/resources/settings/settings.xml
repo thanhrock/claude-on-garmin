@@ -1,0 +1,12 @@
+<resources>
+    <!-- Editable in Garmin Connect for store-installed builds. Sideloaded builds use the
+         defaults in properties.xml, which setup.ps1 writes from pc/config.json. -->
+    <settings>
+        <setting propertyKey="@Properties.RelayUrl" title="@Strings.RelayUrlTitle">
+            <settingConfig type="alphaNumeric"/>
+        </setting>
+        <setting propertyKey="@Properties.ReadToken" title="@Strings.ReadTokenTitle">
+            <settingConfig type="alphaNumeric"/>
+        </setting>
+    </settings>
+</resources>
