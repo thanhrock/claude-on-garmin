@@ -44,6 +44,13 @@ try {
     $fiveHour = $null
     $sevenDay = $null
     if ($null -ne $session -and $null -ne $session.rate_limits) {
+        # Keep the rate_limits object exactly as Claude Code sent it (local file only, never
+        # pushed), so new windows such as a per-model weekly limit can be spotted.
+        $rawDir = Join-Path $env:LOCALAPPDATA 'ClaudeOnGarmin'
+        if (-not (Test-Path $rawDir)) { New-Item -ItemType Directory -Force -Path $rawDir | Out-Null }
+        [System.IO.File]::WriteAllText((Join-Path $rawDir 'rate-limits-raw.json'),
+            ($session.rate_limits | ConvertTo-Json -Compress -Depth 8), (New-Object System.Text.UTF8Encoding($false)))
+
         $fiveHour = Get-UsageWindow $session.rate_limits.five_hour
         $sevenDay = Get-UsageWindow $session.rate_limits.seven_day
     }

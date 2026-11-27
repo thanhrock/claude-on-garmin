@@ -63,6 +63,15 @@ usage_line() {
 
   now="$(date +%s)"
 
+  # Keep the rate_limits object exactly as Claude Code sent it (local file only, never pushed),
+  # so new windows such as a per-model weekly limit can be spotted.
+  local raw
+  raw="$(printf '%s' "$input" | jq -c '.rate_limits // empty' 2>/dev/null)"
+  if [ -n "$raw" ]; then
+    mkdir -p "$state"
+    printf '%s' "$raw" > "$state/rate-limits-raw.json"
+  fi
+
   # Keep only what the watch reads. Prints nothing when there are no rate limits yet.
   payload="$(printf '%s' "$input" | jq -c --argjson now "$now" '
     def win(w):
