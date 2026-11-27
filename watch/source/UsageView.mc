@@ -54,7 +54,7 @@ class UsageView extends WatchUi.View {
         var cx = w / 2;
         var cy = h / 2;
 
-        dc.setColor(Graphics.COLOR_WHITE, Graphics.COLOR_BLACK);
+        dc.setColor(UsageUi.TEXT, UsageUi.BACKGROUND);
         dc.clear();
 
         var usage = UsageStore.load();
@@ -68,8 +68,8 @@ class UsageView extends WatchUi.View {
         }
         var outerRadius = size / 2 - pen;
         var innerRadius = outerRadius - pen * 2;
-        drawRing(dc, cx, cy, outerRadius, pen, fiveHour);
-        drawRing(dc, cx, cy, innerRadius, pen, sevenDay);
+        drawRing(dc, cx, cy, outerRadius, pen, fiveHour, UsageUi.FIVE_HOUR);
+        drawRing(dc, cx, cy, innerRadius, pen, sevenDay, UsageUi.SEVEN_DAY);
 
         var small = Graphics.FONT_XTINY;
         var medium = Graphics.FONT_SMALL;
@@ -80,32 +80,32 @@ class UsageView extends WatchUi.View {
         var center = Graphics.TEXT_JUSTIFY_CENTER;
 
         if (fiveHour == null && sevenDay == null) {
-            dc.setColor(Graphics.COLOR_WHITE, Graphics.COLOR_TRANSPARENT);
+            dc.setColor(UsageUi.TEXT, Graphics.COLOR_TRANSPARENT);
             dc.drawText(cx, cy - mediumHeight, medium, _loading ? "Loading..." : "No data", center);
-            dc.setColor(Graphics.COLOR_LT_GRAY, Graphics.COLOR_TRANSPARENT);
+            dc.setColor(UsageUi.MUTED, Graphics.COLOR_TRANSPARENT);
             dc.drawText(cx, cy + 2, small, statusText(usage), center);
             return;
         }
 
         var y = cy - (smallHeight * 3 + largeHeight + mediumHeight) / 2;
 
-        dc.setColor(Graphics.COLOR_LT_GRAY, Graphics.COLOR_TRANSPARENT);
+        dc.setColor(UsageUi.MUTED, Graphics.COLOR_TRANSPARENT);
         dc.drawText(cx, y, small, "5H SESSION", center);
         y += smallHeight;
 
-        dc.setColor(fiveHour == null ? Graphics.COLOR_LT_GRAY : UsageUi.levelColor(fiveHour[0]), Graphics.COLOR_TRANSPARENT);
+        dc.setColor(fiveHour == null ? UsageUi.MUTED : UsageUi.windowColor(UsageUi.FIVE_HOUR, fiveHour[0]), Graphics.COLOR_TRANSPARENT);
         dc.drawText(cx, y, large, UsageUi.percentText(fiveHour), center);
         y += largeHeight;
 
-        dc.setColor(Graphics.COLOR_LT_GRAY, Graphics.COLOR_TRANSPARENT);
+        dc.setColor(UsageUi.MUTED, Graphics.COLOR_TRANSPARENT);
         dc.drawText(cx, y, small, resetText(fiveHour), center);
         y += smallHeight;
 
-        dc.setColor(sevenDay == null ? Graphics.COLOR_LT_GRAY : UsageUi.levelColor(sevenDay[0]), Graphics.COLOR_TRANSPARENT);
+        dc.setColor(sevenDay == null ? UsageUi.MUTED : UsageUi.windowColor(UsageUi.SEVEN_DAY, sevenDay[0]), Graphics.COLOR_TRANSPARENT);
         dc.drawText(cx, y, medium, "7D " + UsageUi.percentText(sevenDay) + "  " + resetText(sevenDay), center);
         y += mediumHeight;
 
-        dc.setColor(Graphics.COLOR_LT_GRAY, Graphics.COLOR_TRANSPARENT);
+        dc.setColor(UsageUi.MUTED, Graphics.COLOR_TRANSPARENT);
         dc.drawText(cx, y, small, statusText(usage), center);
     }
 
@@ -138,9 +138,9 @@ class UsageView extends WatchUi.View {
         return UsageStore.formatDuration(age) + " ago";
     }
 
-    function drawRing(dc, cx, cy, radius, pen, win) {
+    function drawRing(dc, cx, cy, radius, pen, win, baseColor) {
         dc.setPenWidth(pen);
-        dc.setColor(Graphics.COLOR_DK_GRAY, Graphics.COLOR_TRANSPARENT);
+        dc.setColor(UsageUi.TRACK, Graphics.COLOR_TRANSPARENT);
         dc.drawCircle(cx, cy, radius);
         if (win == null) {
             return;
@@ -149,7 +149,7 @@ class UsageView extends WatchUi.View {
         if (percent <= 0) {
             return;
         }
-        dc.setColor(UsageUi.levelColor(percent), Graphics.COLOR_TRANSPARENT);
+        dc.setColor(UsageUi.windowColor(baseColor, percent), Graphics.COLOR_TRANSPARENT);
         if (percent >= 100) {
             dc.drawCircle(cx, cy, radius);
             return;

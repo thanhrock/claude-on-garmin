@@ -34,16 +34,16 @@ class UsageGlanceView extends WatchUi.GlanceView {
         if (fiveHour != null || sevenDay != null) {
             text = "5h " + UsageUi.percentText(fiveHour) + "   7d " + UsageUi.percentText(sevenDay);
         }
-        dc.setColor(Graphics.COLOR_WHITE, Graphics.COLOR_TRANSPARENT);
+        dc.setColor(UsageUi.TEXT, Graphics.COLOR_TRANSPARENT);
         dc.drawText(0, top, font, text, Graphics.TEXT_JUSTIFY_LEFT);
 
         var y = top + fontHeight + gap;
-        drawBar(dc, y, w, barHeight, fiveHour);
-        drawBar(dc, y + barHeight + gap, w, barHeight, sevenDay);
+        drawBar(dc, y, w, barHeight, fiveHour, UsageUi.FIVE_HOUR);
+        drawBar(dc, y + barHeight + gap, w, barHeight, sevenDay, UsageUi.SEVEN_DAY);
     }
 
-    function drawBar(dc, y, width, height, win) {
-        dc.setColor(Graphics.COLOR_DK_GRAY, Graphics.COLOR_TRANSPARENT);
+    function drawBar(dc, y, width, height, win, baseColor) {
+        dc.setColor(UsageUi.TRACK, Graphics.COLOR_TRANSPARENT);
         dc.fillRectangle(0, y, width, height);
         if (win == null) {
             return;
@@ -55,7 +55,7 @@ class UsageGlanceView extends WatchUi.GlanceView {
         if (percent <= 0) {
             return;
         }
-        dc.setColor(UsageUi.levelColor(percent), Graphics.COLOR_TRANSPARENT);
+        dc.setColor(UsageUi.windowColor(baseColor, percent), Graphics.COLOR_TRANSPARENT);
         dc.fillRectangle(0, y, width * percent / 100, height);
     }
 }
